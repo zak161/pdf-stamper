@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ختم الوثائق – نظام تصنيف المستندات</title>
+  <meta name="description" content="نظام لإضافة أختام التصنيف الأمني على ملفات PDF" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Rashi+Hebrew:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="app-wrapper">
+
+    <!-- ═══ HEADER ═══ -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="logo">
+          <div class="logo-icon">🔏</div>
+          <div class="logo-text">
+            <span class="logo-title">نظام الختم الأمني</span>
+            <span class="logo-sub">PDF Stamp System</span>
+          </div>
+        </div>
+        <div class="header-badge">
+          <span class="badge-dot"></span>
+          <span>جاهز للاستخدام</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ HERO ═══ -->
+    <section class="hero">
+      <h1 class="hero-title">أضف ختم التصنيف على وثائقك</h1>
+      <p class="hero-sub">ارفع ملف PDF، اختر نوع الختم، وحمّل وثيقتك مختومة فوراً</p>
+    </section>
+
+    <!-- ═══ MAIN ═══ -->
+    <main class="app-main" id="mainApp">
+
+      <!-- الخطوة الأولى -->
+      <div class="step-card" id="step1">
+        <div class="step-header">
+          <div class="step-num">١</div>
+          <div>
+            <h2 class="step-title">رفع الملف</h2>
+            <p class="step-sub">اختر ملف PDF المراد ختمه</p>
+          </div>
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="pdfInput" accept=".pdf" hidden />
+          <div class="upload-icon">📄</div>
+          <p class="upload-headline">اسحب وأفلت ملف PDF هنا</p>
+          <p class="upload-or">أو</p>
+          <button class="secondary-btn" id="btnSelectFile" type="button">اختر ملفاً من جهازك</button>
+          <p class="upload-hint">صيغة PDF فقط</p>
+        </div>
+
+        <div class="file-row" id="fileInfo" style="display:none;">
+          <span class="file-icon">📜</span>
+          <div class="file-meta">
+            <span class="file-name" id="fileName"></span>
+            <span class="file-size" id="fileSize"></span>
+          </div>
+          <button class="remove-btn" id="btnRemoveFile" type="button" title="إزالة">✕</button>
+        </div>
+      </div>
+
+      <!-- الخطوة الثانية -->
+      <div class="step-card" id="step2">
+        <div class="step-header">
+          <div class="step-num">٢</div>
+          <div>
+            <h2 class="step-title">نوع الختم</h2>
+            <p class="step-sub">حدد مستوى التصنيف الأمني</p>
+          </div>
+        </div>
+
+        <div class="stamps-grid">
+
+          <label class="stamp-option" for="stamp_topsecret">
+            <input type="radio" name="stampType" id="stamp_topsecret" value="top_secret" checked />
+            <div class="stamp-card stamp-red">
+              <div class="stamp-seal">
+                <span class="seal-ar">سري جداً</span>
+                <span class="seal-en">TOP SECRET</span>
+              </div>
+              <div class="stamp-info">
+                <span class="stamp-label">سري جداً</span>
+                <span class="stamp-desc">أعلى مستويات التصنيف</span>
+                <span class="stamp-badge badge-red">بالغ السرية</span>
+              </div>
+              <div class="stamp-check">✓</div>
+            </div>
+          </label>
+
+          <label class="stamp-option" for="stamp_limited">
+            <input type="radio" name="stampType" id="stamp_limited" value="limited" />
+            <div class="stamp-card stamp-orange">
+              <div class="stamp-seal">
+                <span class="seal-ar">محدود</span>
+                <span class="seal-en">LIMITED</span>
+              </div>
+              <div class="stamp-info">
+                <span class="stamp-label">محدود النشر</span>
+                <span class="stamp-desc">للجهات المصرّح لها</span>
+                <span class="stamp-badge badge-orange">محدود التداول</span>
+              </div>
+              <div class="stamp-check">✓</div>
+            </div>
+          </label>
+
+          <label class="stamp-option" for="stamp_publishable">
+            <input type="radio" name="stampType" id="stamp_publishable" value="publishable" />
+            <div class="stamp-card stamp-green">
+              <div class="stamp-seal">
+                <span class="seal-ar seal-ar-sm">قابل للنشر</span>
+                <span class="seal-en">PUBLISHABLE</span>
+              </div>
+              <div class="stamp-info">
+                <span class="stamp-label">قابل للنشر</span>
+                <span class="stamp-desc">مرخص للنشر العام</span>
+                <span class="stamp-badge badge-green">مرخص للنشر</span>
+              </div>
+              <div class="stamp-check">✓</div>
+            </div>
+          </label>
+
+        </div>
+
+        <!-- موضع الختم -->
+        <div class="position-section">
+          <p class="position-label">موضع الختم على الصفحة</p>
+          <div class="position-grid">
+
+            <label class="pos-option" for="pos_diagonal">
+              <input type="radio" name="stampPosition" id="pos_diagonal" value="diagonal" checked />
+              <div class="pos-tile">
+                <div class="pos-preview">
+                  <div class="pos-page">
+                    <div class="page-lines">
+                      <span></span><span></span><span></span>
+                    </div>
+                    <div class="page-stamp page-stamp-diag">
+                      <span>ختم</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pos-info">
+                  <span class="pos-name">قطري مائل</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="pos-option" for="pos_top">
+              <input type="radio" name="stampPosition" id="pos_top" value="top" />
+              <div class="pos-tile">
+                <div class="pos-preview">
+                  <div class="pos-page">
+                    <div class="page-stamp page-stamp-top">
+                      <span>ختم</span>
+                    </div>
+                    <div class="page-lines">
+                      <span></span><span></span><span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pos-info">
+                  <span class="pos-name">أعلى الصفحة</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="pos-option" for="pos_center">
+              <input type="radio" name="stampPosition" id="pos_center" value="center" />
+              <div class="pos-tile">
+                <div class="pos-preview">
+                  <div class="pos-page">
+                    <div class="page-lines page-lines-half">
+                      <span></span><span></span>
+                    </div>
+                    <div class="page-stamp page-stamp-center">
+                      <span>ختم</span>
+                    </div>
+                    <div class="page-lines page-lines-half">
+                      <span></span><span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pos-info">
+                  <span class="pos-name">وسط الصفحة</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="pos-option" for="pos_bottom">
+              <input type="radio" name="stampPosition" id="pos_bottom" value="bottom" />
+              <div class="pos-tile">
+                <div class="pos-preview">
+                  <div class="pos-page">
+                    <div class="page-lines">
+                      <span></span><span></span><span></span>
+                    </div>
+                    <div class="page-stamp page-stamp-bottom">
+                      <span>ختم</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pos-info">
+                  <span class="pos-name">أسفل الصفحة</span>
+                </div>
+              </div>
+            </label>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- الخطوة الثالثة -->
+      <div class="step-card" id="step3">
+        <div class="step-header">
+          <div class="step-num">٣</div>
+          <div>
+            <h2 class="step-title">تطبيق وتحميل</h2>
+            <p class="step-sub">معالجة الوثيقة وإضافة الختم</p>
+          </div>
+        </div>
+
+        <div class="process-section">
+
+          <div class="info-msg" id="processInfo">
+            <span>📎</span>
+            <span>قم برفع ملف PDF أولاً لتفعيل زر المعالجة</span>
+          </div>
+
+          <button class="primary-btn" id="btnProcess" disabled type="button">
+            <span class="btn-icon">🔏</span>
+            <span>تطبيق الختم وتحميل الوثيقة</span>
+          </button>
+
+          <div class="progress-wrap" id="progressWrapper" style="display:none;">
+            <div class="progress-track">
+              <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <p class="progress-label" id="progressText">جارٍ معالجة الوثيقة...</p>
+          </div>
+
+          <div class="success-card" id="successCard" style="display:none;">
+            <div class="success-icon">✅</div>
+            <h3 class="success-title">اكتملت المعالجة بنجاح</h3>
+            <p class="success-msg" id="successMsg">تم إضافة الختم وبدأ التحميل تلقائياً</p>
+            <div class="success-actions">
+              <button class="primary-btn btn-sm" id="btnDownload" type="button">⬇ تحميل الوثيقة</button>
+              <button class="secondary-btn" id="btnNew" type="button">+ وثيقة جديدة</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
